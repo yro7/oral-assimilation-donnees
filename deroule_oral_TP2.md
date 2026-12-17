@@ -1,6 +1,6 @@
 # Déroulé de l'oral : partie TP2 (filtres de Kalman d'ensemble)
 
-9 slides, environ 5 min 25. Chaque slide porte une seule idée.
+10 slides, environ 6 min. Chaque slide porte une seule idée.
 
 Pour chaque slide :
 - **Sur la slide** : le texte affiché et la figure ;
@@ -17,12 +17,13 @@ Les chiffres viennent de `notebooks/TP2_experiences.ipynb`. Les figures sont dan
 | 4 | Avec un modèle parfait, le filtre marche si $N$ est assez grand | 35 s |
 | 5 | EnKF contre ETKF : l'ordre s'inverse quand $N$ grandit | 40 s |
 | 6 | Le réseau d'observation : quoi observer, et à quelle fréquence | 40 s |
-| 7 | Avec un modèle faux, le filtre diverge | 35 s |
-| 8 | Les remèdes : agrandir $P^f$ | 45 s |
-| 9 | Limites et transition vers le TP3 | 30 s |
-| | **Total** | **5 min 25** |
+| 7 | Les covariances d'erreur $R$, $Q$, $P_0$ avec un modèle parfait | 40 s |
+| 8 | Avec un modèle faux, le filtre diverge | 35 s |
+| 9 | Les remèdes : agrandir $P^f$ | 40 s |
+| 10 | Limites et transition vers le TP3 | 30 s |
+| | **Total** | **6 min** |
 
-Si le temps manque, la slide 3 (protocole) peut passer seulement à l'oral, ou dans les questions : on retombe à 4 min 55.
+Si le temps manque, la slide 3 (protocole) peut passer seulement à l'oral, ou dans les questions : on retombe à 5 min 30.
 
 ---
 
@@ -60,7 +61,8 @@ Section 2, ligne « sans assimilation », modèle parfait : $0{,}559$. La figure
 1. Combien de membres $N$ ?
 2. Quel schéma d'analyse : EnKF ou ETKF ?
 3. Quoi observer, et à quelle fréquence ?
-4. Que faire si le modèle est faux ?
+4. Quel rôle jouent les covariances d'erreur $R$, $Q$, $P_0$ ?
+5. Que faire si le modèle est faux ?
 
 **Cadre** : vérité Lorenz 63 avec $\rho = 28$ ; $x$ et $z$ observés toutes les $0{,}5$ unités de temps ; $\sigma_o^2 = 0{,}09$ ; $N = 30$ ; $P_0 = 3I$.
 
@@ -72,7 +74,7 @@ Section 2, ligne « sans assimilation », modèle parfait : $0{,}559$. La figure
 **Référence à battre** : RMS de $0{,}56$ sans assimilation.
 
 ### À dire
-> Notre question : de quoi dépend la précision d'un filtre d'ensemble, et que se passe-t-il quand le modèle est faux ? On la décline en quatre : combien de membres, quel schéma d'analyse, quel réseau d'observation, et que faire face à l'erreur de modèle. Le cadre est celui de l'énoncé : on observe $x$ et $z$ toutes les 0,5 unités de temps, avec 30 membres. On suit trois diagnostics : l'erreur RMS normalisée, qui mesure la précision ; la variance de l'ensemble, qui mesure l'incertitude que le filtre s'attribue ; et le rapport entre les deux, qui vaut 1 quand le filtre connaît bien sa propre erreur. La référence à battre : 56 % d'erreur sans assimilation.
+> Notre question : de quoi dépend la précision d'un filtre d'ensemble, et que se passe-t-il quand le modèle est faux ? On la décline en cinq : combien de membres, quel schéma d'analyse, quel réseau d'observation, quel rôle pour les covariances d'erreur, et que faire face à l'erreur de modèle. Le cadre est celui de l'énoncé : on observe $x$ et $z$ toutes les 0,5 unités de temps, avec 30 membres. On suit trois diagnostics : l'erreur RMS normalisée, qui mesure la précision ; la variance de l'ensemble, qui mesure l'incertitude que le filtre s'attribue ; et le rapport entre les deux, qui vaut 1 quand le filtre connaît bien sa propre erreur. La référence à battre : 56 % d'erreur sans assimilation.
 
 ### Source
 Section 2, ligne « sans assimilation », modèle parfait : $0{,}559$.
@@ -108,14 +110,16 @@ Section 1, tableaux (ligne « biaisé, EnKF » / « biaisé, ETKF », fenêtre $
 | $N$ | 3 | 5 | 12 | 30 | 100 |
 |---|---|---|---|---|---|
 | RMS (EnKF) | $0{,}675$ | $0{,}410$ | $0{,}096$ | $0{,}051$ | $0{,}048$ |
+| Dispersion / erreur | $0{,}06$ | $0{,}12$ | $0{,}37$ | $0{,}82$ | $1{,}02$ |
 
+- **Erreur d'échantillonnage** : à petit $N$, l'ensemble sous-estime son erreur (rapport $\ll 1$).
 - $N = 3$ : pire que sans assimilation ($0{,}559$), car $\mathrm{rang}(P^f_e) \le N - 1 = 2 < 3$.
 - Au-delà de $N \approx 20$ : presque plus de gain.
 
 ![Effet de la taille de l'ensemble](figs/oral_tp2_4_taille_ensemble.png)
 
 ### À dire
-> Commençons dans le cas favorable : le modèle du filtre est exact. Avec 3 membres, le filtre fait pire que pas d'assimilation du tout : $P^f$ est de rang au plus $N - 1$, soit 2, donc l'ensemble ignore une direction de l'espace d'état. Dès 12 membres, l'erreur tombe sous 10 %, et elle plafonne vers 5 % à partir de 20 membres. Le coût, lui, croît linéairement : chaque membre est une intégration complète du modèle.
+> Commençons dans le cas favorable : le modèle du filtre est exact. Avec 3 membres, le filtre fait pire que pas d'assimilation du tout : $P^f$ est de rang au plus $N - 1$, soit 2, donc l'ensemble ignore une direction de l'espace d'état. Plus généralement, c'est l'erreur d'échantillonnage : avec peu de membres, la covariance estimée est trop petite, et le rapport entre dispersion et erreur vaut 0,12 à 5 membres, contre 1 à 100 membres. Dès 12 membres, l'erreur tombe sous 10 %, et elle plafonne vers 5 % à partir de 20 membres. Le coût, lui, croît linéairement : chaque membre est une intégration complète du modèle.
 
 ### Source
 Section 2, « Taille de l'ensemble », colonne « parfait EnKF ».
@@ -176,7 +180,31 @@ Section 2, « Variables observées » et « Période d'assimilation », colonne 
 
 ---
 
-## Slide 7 (35 s)
+## Slide 7 (40 s)
+
+### Sur la slide
+
+**Les covariances d'erreur $R$, $Q$, $P_0$ avec un modèle parfait**
+
+| $R$ : bruit d'observation $\sigma_o^2$ (connu du filtre) | $0{,}01$ | $0{,}09$ | $0{,}5$ | $2$ |
+|---|---|---|---|---|
+| RMS | $0{,}012$ | $0{,}051$ | $0{,}137$ | $0{,}255$ |
+
+- $R$ : l'erreur suit le bruit d'observation ; le filtre reste cohérent (dispersion / erreur entre $0{,}82$ et $0{,}99$).
+- $Q$ : sans effet utile ($0{,}061$ sans, $0{,}058$ pour $q = 0{,}1$), puis dégrade ($0{,}206$ pour $q = 30$).
+- $P_0$ : trop grande, elle coûte les premiers cycles ($0{,}070$ contre $0{,}057$ sur $t \in [0, 5]$) ; trop petite, elle coûte longtemps ($0{,}266$, et encore $0{,}071$ contre $0{,}051$ sur $t \in [20, 40]$).
+
+![Covariances d'erreur R, Q, P0](figs/oral_tp2_7_covariances.png)
+
+### À dire
+> Troisième famille d'hyperparamètres : les covariances d'erreur, toujours avec le modèle parfait. $R$ d'abord : quand les observations sont plus bruitées, l'erreur augmente, de 1 % à 25 %, mais le filtre le sait : sa dispersion suit son erreur. $Q$ ensuite : le modèle étant parfait, ajouter du bruit de modèle n'apporte rien, et au-delà d'un certain niveau on injecte une incertitude qui n'existe pas, et l'erreur remonte. Enfin $P_0$, la covariance initiale : surestimée, elle ne coûte que les premiers cycles ; sous-estimée, elle coûte longtemps. Un ensemble trop resserré fait trop confiance à son ébauche et met longtemps à s'en défaire. C'est exactement le mécanisme qu'on va retrouver avec l'erreur de modèle.
+
+### Source
+Section 2, « Bruit d'observation $\sigma_o^2$ » et « Bruit de modèle $Q$ », colonne « parfait EnKF » ; section 4, sortie de la cellule des figures ($P_0$, EnKF, modèle parfait).
+
+---
+
+## Slide 8 (35 s)
 
 ### Sur la slide
 
@@ -189,20 +217,21 @@ Scénario de l'énoncé : vérité $\rho = 28$, filtre $\rho = 29$ ($N = 30$, $\
 | RMS | $0{,}051$ | $0{,}528$ | $0{,}576$ |
 | Dispersion / erreur | $0{,}82$ | $0{,}15$ | |
 
-- $\rho = 28{,}5$, soit 2 % d'erreur sur le paramètre : déjà $0{,}405$.
+- La dispersion ne bouge pas ($\sqrt{\mathrm{Tr}(P^f_e)} \approx 2{,}4$ dans les deux cas), mais l'erreur réelle passe de $2{,}9$ à $15{,}9$.
 - L'ensemble ignore l'erreur de modèle : $P^f$ trop petite, donc $K$ trop petit, et le filtre ignore les observations.
+- $\rho = 28{,}5$, soit 2 % d'erreur sur le paramètre : déjà $0{,}405$.
 
-![Effet de l'erreur de modèle](figs/oral_tp2_7_modele_faux.png)
+![Effet de l'erreur de modèle](figs/oral_tp2_8_modele_faux.png)
 
 ### À dire
-> Passons au scénario de l'énoncé : le filtre utilise $\rho = 29$ alors que la vérité suit $\rho = 28$. L'erreur passe de 5 % à 53 %, à peine mieux que sans assimilation. Il suffit même de 2 % d'erreur sur $\rho$ pour atteindre 40 %. Le diagnostic clé est le rapport entre la dispersion de l'ensemble et son erreur réelle : il tombe à 0,15. L'ensemble est sûr de lui à tort. Sa covariance est trop petite, donc le gain de Kalman aussi, et le filtre ne tient presque plus compte des observations. C'est la divergence du filtre.
+> Passons au scénario de l'énoncé : le filtre utilise $\rho = 29$ alors que la vérité suit $\rho = 28$. À gauche, l'erreur au cours du temps : avec le bon modèle, elle reste vers 5 % ; avec le modèle faux, elle monte en une dizaine d'unités de temps jusqu'à 53 %, presque le niveau sans assimilation. À droite, en trait plein l'erreur réelle, en tirets la dispersion de l'ensemble. La dispersion est la même avec les deux modèles, alors que l'erreur est cinq fois plus grande avec le modèle faux : le rapport tombe à 0,15. L'ensemble est sûr de lui à tort. Et il suffit de 2 % d'erreur sur $\rho$ pour atteindre 40 %. Sa covariance est trop petite, donc le gain de Kalman aussi, et le filtre ne tient presque plus compte des observations. C'est la divergence du filtre.
 
 ### Source
-Section 2, « Amplitude de l'erreur de modèle », colonne EnKF.
+Section 2, « Amplitude de l'erreur de modèle », colonne EnKF ; section 4, sortie de la cellule des figures (erreur et dispersion sur $t \in [20, 40]$).
 
 ---
 
-## Slide 8 (45 s)
+## Slide 9 (40 s)
 
 ### Sur la slide
 
@@ -217,17 +246,17 @@ Section 2, « Amplitude de l'erreur de modèle », colonne EnKF.
 - L'erreur chute quand le rapport dispersion / erreur remonte vers 1.
 - Sans effet : $P_0$. En régime établi, la RMS reste à $0{,}53$ quelle que soit sa valeur.
 
-![Les trois remèdes](figs/oral_tp2_8_remedes.png)
+![Les trois remèdes](figs/oral_tp2_9_remedes.png)
 
 ### À dire
-> Le remède est donc d'agrandir $P^f$, et il y a trois leviers. L'inflation multiplie les anomalies : avec $\alpha = 2$, l'erreur passe de 65 % à 13 %. Le bruit de modèle $Q$ ajoute de la dispersion à chaque pas : 11 %. Surestimer $R$ marche aussi, ce qui peut surprendre : l'analyse resserre moins l'ensemble, qui garde plus de dispersion, et au fil des cycles cela agit comme une inflation. Dans les trois cas, l'erreur chute quand le rapport dispersion sur erreur revient vers 1. Les tirets montrent le modèle parfait : là, seule l'inflation aide un peu, en compensant l'erreur d'échantillonnage à 10 membres ; $Q$ et une $R$ surestimée n'apportent rien, ou dégradent. En revanche, $P_0$ ne joue que sur le transitoire : le filtre oublie son initialisation.
+> Le remède est donc d'agrandir $P^f$, et il y a trois leviers. L'inflation multiplie les anomalies : avec $\alpha = 2$, l'erreur passe de 65 % à 13 %. Le bruit de modèle $Q$ ajoute de la dispersion à chaque pas : 11 %. Surestimer $R$ marche aussi, ce qui peut surprendre : l'analyse resserre moins l'ensemble, qui garde plus de dispersion, et au fil des cycles cela agit comme une inflation. Dans les trois cas, l'erreur chute quand le rapport dispersion sur erreur revient vers 1. Les tirets montrent le modèle parfait : là, seule l'inflation aide un peu, en compensant l'erreur d'échantillonnage à 10 membres ; $Q$ et une $R$ surestimée n'apportent rien, ou dégradent. Et $P_0$ ne sert à rien ici : l'erreur de modèle est réinjectée à chaque pas, alors que $P_0$ n'agit qu'au départ.
 
 ### Source
 Section 2, « Inflation », « Bruit de modèle $Q$ », « $R$ mal spécifiée », colonnes « biaisé EnKF » et « parfait EnKF » ; $P_0$ : « Covariance initiale », colonne « biaisé, établi ».
 
 ---
 
-## Slide 9 (30 s)
+## Slide 10 (30 s)
 
 ### Sur la slide
 
