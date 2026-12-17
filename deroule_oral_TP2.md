@@ -1,24 +1,27 @@
 # Déroulé de l'oral : partie TP2 (filtres de Kalman d'ensemble)
 
-8 slides, environ 5 min. Chaque slide porte une seule idée.
+9 slides, environ 5 min 20. Chaque slide porte une seule idée.
 
 Les chiffres viennent de `notebooks/TP2_experiences.ipynb`, sauf mention contraire. Protocole : 200 trajectoires vraies, moyenne sur $t \in [20, 40]$, graine 51. L'incertitude sur chaque moyenne vaut au plus $\pm 0{,}04$ (intervalle de confiance à 95 %). « RMS » désigne toujours l'erreur RMS normalisée $\|\bar{x}^f - x^t\| / \|x^t\|$.
 
 | # | Idée | Durée |
 |---|---|---|
-| 1 | Du TP1 au TP2 : propager la covariance par un ensemble | 40 s |
-| 2 | Une seule trajectoire ne suffit pas pour conclure | 35 s |
-| 3 | Avec un modèle parfait, le filtre marche si $N$ est assez grand | 40 s |
-| 4 | EnKF contre ETKF : l'ordre s'inverse quand $N$ grandit | 40 s |
-| 5 | Le réseau d'observation : quoi observer, et à quelle fréquence | 45 s |
-| 6 | Avec un modèle faux, le filtre diverge | 35 s |
-| 7 | Les remèdes : agrandir $P^f$ | 50 s |
-| 8 | Limites et transition vers le TP3 | 35 s |
-| | **Total** | **5 min 00** |
+| 1 | Du TP1 au TP2 : propager la covariance par un ensemble | 35 s |
+| 2 | Objectif : de quoi dépend la performance d'un filtre d'ensemble ? | 35 s |
+| 3 | Une seule trajectoire ne suffit pas pour conclure | 30 s |
+| 4 | Avec un modèle parfait, le filtre marche si $N$ est assez grand | 35 s |
+| 5 | EnKF contre ETKF : l'ordre s'inverse quand $N$ grandit | 40 s |
+| 6 | Le réseau d'observation : quoi observer, et à quelle fréquence | 40 s |
+| 7 | Avec un modèle faux, le filtre diverge | 35 s |
+| 8 | Les remèdes : agrandir $P^f$ | 45 s |
+| 9 | Limites et transition vers le TP3 | 30 s |
+| | **Total** | **5 min 25** |
+
+Si le temps manque, la slide 3 (protocole) peut passer à l'oral seulement, dans les questions : on retombe à 4 min 55.
 
 ---
 
-## Slide 1 : du TP1 au TP2, propager la covariance par un ensemble (40 s)
+## Slide 1 : du TP1 au TP2, propager la covariance par un ensemble (35 s)
 
 **Contenu de la slide**
 - Gauche, le TP1 : modèle linéaire, erreurs gaussiennes. $P^f = M P^a M^T + Q$, et le filtre de Kalman est exact.
@@ -35,16 +38,40 @@ Les chiffres viennent de `notebooks/TP2_experiences.ipynb`, sauf mention contrai
 
 ---
 
-## Slide 2 : une seule trajectoire ne suffit pas pour conclure (35 s)
+## Slide 2 : objectif, de quoi dépend la performance d'un filtre d'ensemble ? (35 s)
 
 **Contenu de la slide**
-- Cadre commun : $x$ et $z$ observés toutes les $0{,}5$ unités de temps, $\sigma_o^2 = 0{,}09$, $N = 30$.
+- **Question** : comment la précision d'un filtre d'ensemble dépend-elle de ses hyperparamètres, et que devient-elle quand le modèle est faux ?
+- Quatre sous-questions, une par slide de résultats :
+  1. combien de membres $N$ faut-il ? (slide 4)
+  2. quel schéma d'analyse, EnKF ou ETKF ? (slide 5)
+  3. quoi observer, et à quelle fréquence ? (slide 6)
+  4. que faire si le modèle est faux ? (slides 7 et 8)
+- **Cadre** : vérité Lorenz 63 avec $\rho = 28$ ; $x$ et $z$ observés toutes les $0{,}5$ unités de temps, avec $\sigma_o^2 = 0{,}09$ ; $N = 30$, $P_0 = 3I$.
+- **Diagnostics** :
+  - RMS normalisée $\|\bar{x}^f - x^t\| / \|x^t\|$ : la précision ;
+  - variance de l'ensemble $\mathrm{Tr}(P^f_e)$ : l'incertitude que le filtre s'attribue ;
+  - rapport dispersion / erreur $\sqrt{\mathrm{Tr}(P^f_e)} / \|\bar{x}^f - x^t\|$ (en moyenne) : vaut 1 si le filtre estime correctement sa propre erreur.
+- **Référence à battre** : sans assimilation, RMS de $0{,}56$.
+
+**Texte**
+> Notre question : de quoi dépend la précision d'un filtre d'ensemble, et que se passe-t-il quand le modèle est faux ? On la décline en quatre : combien de membres, quel schéma d'analyse, quel réseau d'observation, et que faire face à l'erreur de modèle. Le cadre est celui de l'énoncé : on observe $x$ et $z$ toutes les 0,5 unités de temps, avec 30 membres. On suit trois diagnostics : l'erreur RMS normalisée, qui mesure la précision ; la variance de l'ensemble, qui mesure l'incertitude que le filtre s'attribue ; et le rapport entre les deux, qui vaut 1 quand le filtre connaît bien sa propre erreur. La référence à battre : 56 % d'erreur sans assimilation.
+
+**Chiffres** : section 2, ligne « sans assimilation », modèle parfait : $0{,}559$.
+
+**Figure** : aucune. Les quatre sous-questions en liste numérotée, les diagnostics dans un encadré.
+
+---
+
+## Slide 3 : une seule trajectoire ne suffit pas pour conclure (30 s)
+
+**Contenu de la slide**
 - Figure : un point par trajectoire vraie, RMS de l'ETKF avec le modèle faux. Les valeurs vont de $0{,}13$ à $0{,}88$, pour un écart-type de $0{,}165$.
 - Avec une seule trajectoire, le classement EnKF / ETKF est faux une fois sur deux (52 %).
 - Protocole retenu : 200 trajectoires, moyenne sur $t \in [20, 40]$, après la phase transitoire.
 
 **Texte**
-> Avant de comparer des réglages, une précaution. Lorenz 63 est chaotique : le même filtre donne une erreur de 13 % sur une trajectoire et de 88 % sur une autre. Avec une seule trajectoire, on se tromperait une fois sur deux en comparant les deux filtres. Toutes les expériences sont donc moyennées sur 200 trajectoires vraies, assez pour connaître chaque moyenne à quelques centièmes près. On mesure aussi en régime établi : sur les 10 premières unités de temps, l'erreur n'est pas encore stabilisée ($0{,}40$ au lieu de $0{,}53$).
+> Avant de comparer des réglages, une précaution. Lorenz 63 est chaotique : le même filtre donne une erreur de 13 % sur une trajectoire et de 88 % sur une autre. Avec une seule trajectoire, on se tromperait une fois sur deux en comparant les deux filtres. Toutes les expériences sont donc moyennées sur 200 trajectoires vraies, avec les mêmes trajectoires, ébauches et bruits d'observation pour chaque réglage, assez pour connaître chaque moyenne à quelques centièmes près. On mesure aussi en régime établi : sur les 10 premières unités de temps, l'erreur n'est pas encore stabilisée ($0{,}40$ au lieu de $0{,}53$).
 
 **Chiffres** : section 1, tableau et figure `figs/tp2_exp_0_protocole.png` (panneau de droite).
 
@@ -52,7 +79,7 @@ Les chiffres viennent de `notebooks/TP2_experiences.ipynb`, sauf mention contrai
 
 ---
 
-## Slide 3 : avec un modèle parfait, le filtre marche si $N$ est assez grand (40 s)
+## Slide 4 : avec un modèle parfait, le filtre marche si $N$ est assez grand (35 s)
 
 **Contenu de la slide**
 - Modèle parfait ($\rho = 28$), EnKF :
@@ -74,7 +101,7 @@ Les chiffres viennent de `notebooks/TP2_experiences.ipynb`, sauf mention contrai
 
 ---
 
-## Slide 4 : EnKF contre ETKF, l'ordre s'inverse quand $N$ grandit (40 s)
+## Slide 5 : EnKF contre ETKF, l'ordre s'inverse quand $N$ grandit (40 s)
 
 **Contenu de la slide**
 - Modèle parfait :
@@ -93,11 +120,11 @@ Les chiffres viennent de `notebooks/TP2_experiences.ipynb`, sauf mention contrai
 
 **Chiffres** : section 2, « Taille de l'ensemble », colonnes « parfait ». Test de rotation : `outlier.py`, hors notebook, **à intégrer au notebook**.
 
-**Figure** : même graphe que la slide 3, avec une flèche au croisement des courbes vers $N \approx 15$.
+**Figure** : même graphe que la slide 4, avec une flèche au croisement des courbes vers $N \approx 15$.
 
 ---
 
-## Slide 5 : le réseau d'observation, quoi observer et à quelle fréquence (45 s)
+## Slide 6 : le réseau d'observation, quoi observer et à quelle fréquence (40 s)
 
 **Contenu de la slide**
 - Modèle parfait, EnKF, $N = 30$.
@@ -123,7 +150,7 @@ Les chiffres viennent de `notebooks/TP2_experiences.ipynb`, sauf mention contrai
 
 ---
 
-## Slide 6 : avec un modèle faux, le filtre diverge (35 s)
+## Slide 7 : avec un modèle faux, le filtre diverge (35 s)
 
 **Contenu de la slide**
 - Scénario de l'énoncé : vérité $\rho = 28$, filtre $\rho = 29$. $N = 30$, $\alpha = 1{,}05$.
@@ -145,7 +172,7 @@ Les chiffres viennent de `notebooks/TP2_experiences.ipynb`, sauf mention contrai
 
 ---
 
-## Slide 7 : les remèdes, agrandir $P^f$ (50 s)
+## Slide 8 : les remèdes, agrandir $P^f$ (45 s)
 
 **Contenu de la slide**
 - Modèle faux. Trois façons d'agrandir la covariance :
@@ -168,7 +195,7 @@ Les chiffres viennent de `notebooks/TP2_experiences.ipynb`, sauf mention contrai
 
 ---
 
-## Slide 8 : limites et transition vers le TP3 (35 s)
+## Slide 9 : limites et transition vers le TP3 (30 s)
 
 **Contenu de la slide**
 - **Taille d'ensemble** : $\mathrm{rang}(P^f_e) \le N - 1$. Ici $n = 3$ suffit à $N \approx 20$. En météo, $n \sim 10^8$ pour $N \sim 50$ : erreur d'échantillonnage, corrélations parasites à longue distance. → TP3, localisation.
@@ -185,6 +212,6 @@ Les chiffres viennent de `notebooks/TP2_experiences.ipynb`, sauf mention contrai
 ---
 
 ## Reste à faire avant les slides
-- Intégrer au notebook le test de rotation de l'ETKF (slide 4).
-- Créer la figure des remèdes (slide 7) et les figures simplifiées des slides 2, 3, 5 et 6.
-- Vérifier avec le trinôme que la slide 1 ne doublonne pas leur introduction générale.
+- Intégrer au notebook le test de rotation de l'ETKF (slide 5).
+- Créer la figure des remèdes (slide 8) et les figures simplifiées des slides 3, 4, 6 et 7.
+- Vérifier avec le trinôme que les slides 1 et 2 ne doublonnent pas leur introduction générale (diagnostics, cycle prévision / analyse).
